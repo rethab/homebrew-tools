@@ -1,0 +1,37 @@
+name: Bump casks
+
+on:
+  schedule:
+    - cron: "17 6 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  bump:
+    # macOS so codesign can check each new binary is still signed by its vendor.
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Bump to latest releases
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -uo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          bump=.github/scripts/bump-cask.sh
+          failed=0
+
+          # One failing cask shouldn't hold back the others.
+          $bump gh-signed cli/cli \
+            'gh_{version}_macOS_arm64.zip' 'gh_{version}_macOS_arm64/bin/gh' \
+            gh VEKTX9H2N7 || failed=1
+          $bump mongosh-signed mongodb-js/mongosh \
+            'mongosh-{version}-darwin-arm64.zip' 'mongosh-{version}-darwin-arm64/bin/mongosh' \
+            mongosh 4XWMY46275 || failed=1
+
+          git push
+          exit $failed
