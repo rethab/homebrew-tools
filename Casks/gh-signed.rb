@@ -1,6 +1,6 @@
 cask "gh-signed" do
-  version "2.106.1"
-  sha256 "629e8b6ea3d0e915091e65ef6477515c839885eba7c188383dc8773702c746d1"
+  version "2.107.0"
+  sha256 "91e143fc21df77ec3130b7e68711f71075dd6aae330296f25fc8819a2f574fbe"
 
   url "https://github.com/cli/cli/releases/download/v#{version}/gh_#{version}_macOS_arm64.zip"
   name "GitHub CLI (signed release build)"
